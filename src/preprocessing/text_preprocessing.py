@@ -1,5 +1,6 @@
 """Fungsi preprocessing teks tweet yang reusable untuk training dan prediksi."""
 
+import json
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -11,10 +12,94 @@ from nltk.tokenize import word_tokenize
 
 URL_PATTERN = re.compile(r"https?://\S+|www\.\S+", re.IGNORECASE)
 MENTION_PATTERN = re.compile(r"@\w+")
-HASHTAG_PATTERN = re.compile(r"#(\w+)")
+HASHTAG_PATTERN = re.compile(r"#(?=\w)")
 NON_ALPHA_PATTERN = re.compile(r"[^a-z\s]+")
 SPACE_PATTERN = re.compile(r"\s+")
+AMPN_PATTERN = re.compile(r"&(?:amp|gt|lt);?")
+ELONGASI_PATTERN = re.compile(r"([a-z])\1{2,}")
+KONTRAKSI_PATTERN = re.compile(r"\b[a-z]+(?:['\u2018\u2019][a-z]+)?\b")
 NEGASI = {"not", "no", "nor", "never"}
+KONTRAKSI = {
+    "ain't": "am not",
+    "aren't": "are not",
+    "can't": "can not",
+    "couldn't": "could not",
+    "didn't": "did not",
+    "doesn't": "does not",
+    "don't": "do not",
+    "hadn't": "had not",
+    "hasn't": "has not",
+    "haven't": "have not",
+    "isn't": "is not",
+    "mightn't": "might not",
+    "mustn't": "must not",
+    "needn't": "need not",
+    "shan't": "shall not",
+    "shouldn't": "should not",
+    "wasn't": "was not",
+    "weren't": "were not",
+    "won't": "will not",
+    "wouldn't": "would not",
+    "aint": "am not",
+    "arent": "are not",
+    "cant": "can not",
+    "couldnt": "could not",
+    "didnt": "did not",
+    "doesnt": "does not",
+    "dont": "do not",
+    "hadnt": "had not",
+    "hasnt": "has not",
+    "havent": "have not",
+    "isnt": "is not",
+    "mightnt": "might not",
+    "mustnt": "must not",
+    "neednt": "need not",
+    "shant": "shall not",
+    "shouldnt": "should not",
+    "wasnt": "was not",
+    "werent": "were not",
+    "wont": "will not",
+    "wouldnt": "would not",
+    "i'm": "i am",
+    "i've": "i have",
+    "i'd": "i would",
+    "i'll": "i will",
+    "you're": "you are",
+    "you've": "you have",
+    "you'd": "you would",
+    "you'll": "you will",
+    "we're": "we are",
+    "we've": "we have",
+    "we'd": "we would",
+    "we'll": "we will",
+    "they're": "they are",
+    "they've": "they have",
+    "they'd": "they would",
+    "they'll": "they will",
+    "he's": "he is",
+    "she's": "she is",
+    "it's": "it is",
+    "that's": "that is",
+    "there's": "there is",
+    "what's": "what is",
+    "who's": "who is",
+    "let's": "let us",
+    "im": "i am",
+    "ive": "i have",
+    "youre": "you are",
+    "theyre": "they are",
+    "gonna": "going to",
+    "wanna": "want to",
+    "u": "you",
+    "ur": "your",
+    "bihday": "birthday",
+    "bihdays": "birthdays",
+    "nt": "not",
+    "bt": "but",
+    "luv": "love",
+    "thx": "thank",
+    "plz": "please",
+}
 
 
 @lru_cache(maxsize=1)
@@ -37,15 +122,29 @@ def _stopwords_inggris():
     return set(stopwords.words("english")) - NEGASI
 
 
+def _normalisasi_kontraksi(teks):
+    """Ubah kontraksi dan slang bahasa Inggris menjadi bentuk lengkap."""
+
+    def ganti(match):
+        kata = match.group(0).replace("\u2018", "'").replace("\u2019", "'")
+        return KONTRAKSI.get(kata, kata)
+
+    return KONTRAKSI_PATTERN.sub(ganti, teks)
+
+
 def clean_text(teks):
-    """Case folding, hapus URL/mention/simbol hashtag, dan karakter khusus."""
+    """Case folding, normalisasi teks, hapus URL/mention/# dan karakter khusus."""
     if not isinstance(teks, str):
         return ""
     teks = teks.lower()
     teks = URL_PATTERN.sub(" ", teks)
     teks = MENTION_PATTERN.sub(" ", teks)
-    teks = HASHTAG_PATTERN.sub(r"\1", teks)
+    teks = HASHTAG_PATTERN.sub(" ", teks)
+    teks = AMPN_PATTERN.sub(" ", teks)
+    teks = _normalisasi_kontraksi(teks)
+    teks = ELONGASI_PATTERN.sub(r"\1\1", teks)
     teks = NON_ALPHA_PATTERN.sub(" ", teks)
+    teks = _normalisasi_kontraksi(teks)
     return SPACE_PATTERN.sub(" ", teks).strip()
 
 
@@ -123,6 +222,7 @@ def preprocess_dataset(df, kolom_teks="tweet"):
             k: int(v) for k, v in proses.isna().sum().items()
         },
         "duplikat_akhir": int(proses[kolom_teks].duplicated().sum()),
+        "duplikat_teks_terproses": int(proses["processed_text"].duplicated().sum()),
     }
     return proses, laporan
 
@@ -138,7 +238,17 @@ def print_preprocessing_report(laporan):
     print(f"Distribusi label akhir: {laporan['distribusi_label_akhir']}")
     print(f"Missing values akhir: {laporan['missing_values_akhir']}")
     print(f"Duplikat akhir: {laporan['duplikat_akhir']}")
+    print(f"Duplikat teks terproses: {laporan['duplikat_teks_terproses']}")
     return laporan
+
+
+def parse_tokens(nilai):
+    """Ubah kolom token JSON dari CSV menjadi list."""
+    if isinstance(nilai, str):
+        return json.loads(nilai)
+    if nilai is None:
+        return []
+    return list(nilai)
 
 
 if __name__ == "__main__":
@@ -150,7 +260,19 @@ if __name__ == "__main__":
     print_preprocessing_report(laporan)
 
     tujuan = root / "data" / "processed" / "train_processed.csv"
-    hasil[["id", "label", "tweet", "clean_text", "processed_text", "teks_kosong"]].to_csv(
-        tujuan, index=False, encoding="utf-8"
-    )
+    kolom_tersimpan = [
+        "id",
+        "label",
+        "tweet",
+        "clean_text",
+        "tokens",
+        "tokens_no_stopwords",
+        "tokens_stemmed",
+        "processed_text",
+        "teks_kosong",
+    ]
+    hasil_csv = hasil.copy()
+    for kolom in ("tokens", "tokens_no_stopwords", "tokens_stemmed"):
+        hasil_csv[kolom] = hasil_csv[kolom].map(json.dumps)
+    hasil_csv[kolom_tersimpan].to_csv(tujuan, index=False, encoding="utf-8")
     print(f"Dataset hasil preprocessing disimpan di: {tujuan}")

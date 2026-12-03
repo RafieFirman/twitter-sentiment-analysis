@@ -600,15 +600,18 @@ Terakhir diperbarui: Step 2 selesai.
 - [x] Missing value handling (1 baris dibuang) dan penghapusan duplikat tweet (2.493 baris).
 - [x] Case folding.
 - [x] URL removal dan mention removal.
-- [x] Hashtag symbol removal dengan kata hashtag tetap dipertahankan.
+- [x] Hashtag symbol removal dengan kata hashtag tetap dipertahankan; hashtag berdekatan dipisah (`#love#happy` → `love happy`).
+- [x] Normalisasi kontraksi dan slang (`don't`/`dont` → `do not`, `u` → `you`, `bihday` → `birthday`).
+- [x] Penghapusan entitas HTML `&amp`, `&gt`, `&lt` dan normalisasi huruf berulang (`soooo` → `soo`).
 - [x] Special character removal.
 - [x] Tokenization menggunakan NLTK `word_tokenize`.
 - [x] Stopword removal bahasa Inggris dengan negasi (`not`, `no`, `nor`, `never`) dipertahankan.
 - [x] Stemming menggunakan Porter Stemmer.
 - [x] Fungsi preprocessing reusable untuk data latih dan prediksi tweet baru.
-- [x] 35 tweet yang menjadi kosong ditandai `teks_kosong=True`, tidak dihapus, sehingga total tetap 29.456 (Positive 27.463, Negative 1.993).
-- [x] Dataset hasil preprocessing disimpan di `data/processed/train_processed.csv`.
-- [x] Notebook `notebooks/02_data_preprocessing.ipynb` dan unit test (22 test lulus).
+- [x] 85 tweet yang menjadi kosong ditandai `teks_kosong=True`, tidak dihapus, sehingga total tetap 29.456 (Positive 27.463, Negative 1.993).
+- [x] Dataset hasil preprocessing disimpan di `data/processed/train_processed.csv`, termasuk kolom token sebagai JSON array yang dibaca dengan `parse_tokens`.
+- [x] Duplikat `processed_text` (1.466 baris) dicatat di laporan sebagai `duplikat_teks_terproses`, tidak dibuang.
+- [x] Notebook `notebooks/02_data_preprocessing.ipynb` dan unit test (28 test lulus).
 
 ## Step 3 — Exploratory Data Analysis `[ ]`
 
