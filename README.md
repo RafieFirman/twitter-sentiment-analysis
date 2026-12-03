@@ -580,7 +580,7 @@ Checklist berikut mencatat **status aktual** implementasi, bukan rencana yang be
 - `[x]` = sudah diimplementasikan dan diverifikasi.
 - `[ ]` = belum diimplementasikan (`planned`).
 
-Terakhir diperbarui: Step 1 selesai.
+Terakhir diperbarui: Step 2 selesai.
 
 ## Step 1 — Data Acquisition `[x]`
 
@@ -595,18 +595,20 @@ Terakhir diperbarui: Step 1 selesai.
 - [x] Notebook `notebooks/01_data_acquisition.ipynb`.
 - [x] Unit test `tests/test_load_data.py` (12 test lulus).
 
-## Step 2 — Data Preprocessing `[ ]`
+## Step 2 — Data Preprocessing `[x]`
 
-- [ ] Missing value handling dan penghapusan duplikat.
-- [ ] Case folding.
-- [ ] URL removal dan mention removal.
-- [ ] Hashtag symbol removal dengan kata hashtag tetap dipertahankan.
-- [ ] Special character removal.
-- [ ] Tokenization menggunakan NLTK.
-- [ ] Stopword removal bahasa Inggris dengan negasi (`not`, `no`, `nor`, `never`) dipertahankan.
-- [ ] Stemming menggunakan Porter Stemmer.
-- [ ] Fungsi preprocessing reusable untuk data latih dan prediksi tweet baru.
-- [ ] Notebook `02_data_preprocessing.ipynb` dan unit test.
+- [x] Missing value handling (1 baris dibuang) dan penghapusan duplikat tweet (2.493 baris).
+- [x] Case folding.
+- [x] URL removal dan mention removal.
+- [x] Hashtag symbol removal dengan kata hashtag tetap dipertahankan.
+- [x] Special character removal.
+- [x] Tokenization menggunakan NLTK `word_tokenize`.
+- [x] Stopword removal bahasa Inggris dengan negasi (`not`, `no`, `nor`, `never`) dipertahankan.
+- [x] Stemming menggunakan Porter Stemmer.
+- [x] Fungsi preprocessing reusable untuk data latih dan prediksi tweet baru.
+- [x] 35 tweet yang menjadi kosong ditandai `teks_kosong=True`, tidak dihapus, sehingga total tetap 29.456 (Positive 27.463, Negative 1.993).
+- [x] Dataset hasil preprocessing disimpan di `data/processed/train_processed.csv`.
+- [x] Notebook `notebooks/02_data_preprocessing.ipynb` dan unit test (22 test lulus).
 
 ## Step 3 — Exploratory Data Analysis `[ ]`
 
