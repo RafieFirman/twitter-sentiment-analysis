@@ -200,9 +200,7 @@ Output:
 
 ## STEP 4 — FEATURE ENGINEERING
 
-Ubah teks menjadi representasi numerik yang dapat dipahami algoritma machine learning.
-
-Implementasikan dan bandingkan:
+Ubah teks menjadi representasi numerik yang dapat dipahami algoritma machine learning. Proyek ini menggunakan Bag of Words (BoW) sebagai metode feature engineering.
 
 ### 4.1 Bag of Words
 
@@ -214,17 +212,7 @@ Pertimbangkan:
 - N-gram.
 - Sparse matrix.
 
-### 4.2 TF-IDF (tambahan pembanding)
-
-Gunakan `TfidfVectorizer`.
-
-Tujuan:
-- Mengukur kepentingan kata berdasarkan frekuensi dokumen.
-- Mengurangi dominasi kata yang terlalu sering muncul.
-
-Bandingkan pendekatan fitur secara terpisah agar hasil eksperimen dapat dianalisis.
-
-Pastikan vocabulary dan vectorizer hanya di-fit menggunakan data training untuk menghindari data leakage.
+Pastikan vocabulary dan vectorizer hanya di-fit menggunakan data training untuk menghindari data leakage. Perbandingan eksperimen dilakukan antar-model machine learning menggunakan fitur BoW yang sama.
 
 ## STEP 5 — MODEL TRAINING & OPTIMIZATION
 
@@ -604,22 +592,20 @@ Terakhir diperbarui: Step 2 selesai.
 - [x] Duplikat `processed_text` (1.466 baris) dicatat di laporan sebagai `duplikat_teks_terproses`, tidak dibuang.
 - [x] Notebook `notebooks/02_data_preprocessing.ipynb` dan unit test (28 test lulus).
 
-## Step 3 — Exploratory Data Analysis `[ ]`
+## Step 3 — Exploratory Data Analysis `[x]`
 
-- [ ] Distribusi sentimen: jumlah, persentase, dan count plot.
-- [ ] Analisis panjang tweet: mean, median, min, max, std, dan histogram.
-- [ ] 30 kata paling sering muncul beserta visualisasi.
-- [ ] 20 hashtag paling sering muncul dari teks asli beserta visualisasi.
-- [ ] Word cloud: seluruh tweet, Positive, dan Negative.
-- [ ] Notebook `03_eda.ipynb`.
+- [x] Distribusi sentimen: jumlah, persentase, dan count plot.
+- [x] Analisis panjang tweet: mean, median, min, max, std, dan histogram.
+- [x] 30 kata paling sering muncul beserta visualisasi.
+- [x] 20 hashtag paling sering muncul dari teks asli beserta visualisasi.
+- [x] Word cloud: seluruh tweet, Positive, dan Negative.
+- [x] Notebook `03_eda.ipynb`.
 
 ## Step 4 — Feature Engineering `[ ]`
 
 - [ ] Bag of Words dengan `CountVectorizer` (vocabulary, max features, n-gram).
-- [ ] TF-IDF dengan `TfidfVectorizer` sebagai pembanding.
-- [ ] Word2Vec dengan Gensim dan agregasi rata-rata embedding token.
-- [ ] Vectorizer/embedding di-fit hanya pada data training (tanpa data leakage).
-- [ ] Perbandingan pendekatan fitur secara terpisah.
+- [ ] Vectorizer di-fit hanya pada data training (tanpa data leakage).
+- [ ] Fitur BoW digunakan secara konsisten untuk membandingkan model machine learning.
 - [ ] Notebook `04_feature_engineering.ipynb`.
 
 ## Step 5 — Model Training & Optimization `[ ]`
