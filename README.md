@@ -60,7 +60,6 @@ Jurnal menggunakan pendekatan:
 - Stopword removal.
 - Stemming.
 - Bag of Words.
-- Word2Vec.
 - Train-validation split.
 - Standardization.
 - Random Forest.
@@ -222,14 +221,6 @@ Gunakan `TfidfVectorizer`.
 Tujuan:
 - Mengukur kepentingan kata berdasarkan frekuensi dokumen.
 - Mengurangi dominasi kata yang terlalu sering muncul.
-
-### 4.3 Word2Vec
-
-Sebagai pendekatan tambahan berdasarkan jurnal, implementasikan Word2Vec menggunakan Gensim apabila memungkinkan.
-
-Jelaskan bagaimana embedding kata diubah menjadi representasi vektor tweet, misalnya melalui rata-rata embedding token.
-
-Jangan menggabungkan hasil CountVectorizer dan Word2Vec secara sembarangan.
 
 Bandingkan pendekatan fitur secara terpisah agar hasil eksperimen dapat dianalisis.
 
