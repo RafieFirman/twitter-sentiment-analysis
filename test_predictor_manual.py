@@ -1,7 +1,9 @@
-from src.deployment.predictor import model
+from src.deployment.predictor import get_model
 from src.deployment.predictor import predict_sentiment
 
 print("=== INFORMASI MODEL ===")
+
+model = get_model()
 
 print("Pipeline steps:")
 print(model.named_steps)

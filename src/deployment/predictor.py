@@ -26,6 +26,10 @@ LABEL_MAPPING = {
 }
 
 
+# Cache model agar hanya dimuat sekali saat pertama kali dibutuhkan.
+_model = None
+
+
 def load_model():
     """Memuat model Logistic Regression yang telah dilatih."""
 
@@ -37,8 +41,19 @@ def load_model():
     return joblib.load(MODEL_PATH)
 
 
-# Memuat model saat modul diimpor
-model = load_model()
+def get_model():
+    """Mengembalikan model, memuatnya secara lazy jika belum tersedia.
+
+    Pemuatan lazy menjaga modul API tetap dapat diimpor dan endpoint
+    health tetap dapat merespons walaupun artefak model belum tersedia.
+    """
+
+    global _model
+
+    if _model is None:
+        _model = load_model()
+
+    return _model
 
 
 def predict_sentiment(text):
@@ -72,17 +87,19 @@ def predict_sentiment(text):
         )
 
     # Prediksi kelas
-    prediction = int(model.predict([processed_text])[0])
+    loaded_model = get_model()
+
+    prediction = int(loaded_model.predict([processed_text])[0])
 
     sentiment = LABEL_MAPPING[prediction]
 
     # Mengambil probabilitas prediksi
-    probabilities = model.predict_proba([processed_text])[0]
+    probabilities = loaded_model.predict_proba([processed_text])[0]
 
     probability_result = {
         LABEL_MAPPING[int(class_label)]: float(probability)
         for class_label, probability
-        in zip(model.classes_, probabilities)
+        in zip(loaded_model.classes_, probabilities)
     }
 
     return {

@@ -5,3 +5,14 @@ __pycache__/
 env/
 venv/
 ml/
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# Monitoring runtime data
+reports/monitoring/prediction_logs.json
+reports/monitoring/prediction_logs.corrupt-*.json
+reports/monitoring/*.tmp
+
+/alur kerja.md

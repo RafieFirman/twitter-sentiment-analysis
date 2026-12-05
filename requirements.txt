@@ -8,3 +8,8 @@ wordcloud
 gensim
 scipy
 ipykernel
+joblib
+fastapi
+uvicorn[standard]
+httpx
+pytest

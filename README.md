@@ -646,3 +646,17 @@ Terakhir diperbarui: Step 2 selesai.
 - [ ] Tambahkan tabel hasil evaluasi aktual dan grafik dari `reports/figures/`.
 - [ ] Jalankan seluruh unit test dan periksa dependensi di `requirements.txt`.
 - [ ] Uji model dapat dimuat kembali dan endpoint API berfungsi.
+
+## Cara Menjalankan
+
+Backend (dari root repository):
+
+```powershell
+python -m uvicorn src.deployment.api:app --host 127.0.0.1 --port 8000
+```
+
+Frontend development (dari folder `frontend`):
+
+```powershell
+npm run dev
+```
