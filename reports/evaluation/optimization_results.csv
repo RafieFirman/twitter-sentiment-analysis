@@ -1,0 +1,4 @@
+Model,Best Parameters,Best CV F1 Negative,Validation F1 Negative,Validation F1 Macro,Optimization Time (s)
+Logistic Regression,"{'classifier__C': 1, 'classifier__solver': 'liblinear'}",0.566119832050131,0.5489773950484392,0.755128194798039,9.61
+Random Forest,"{'classifier__max_depth': 30, 'classifier__min_samples_leaf': 1, 'classifier__n_estimators': 100}",0.5286928142739735,0.5304878048780488,0.7437874655079451,42.35
+Decision Tree,"{'classifier__max_depth': 60, 'classifier__min_samples_leaf': 2}",0.47343352269455297,0.48267326732673266,0.7222359208137958,28.94
