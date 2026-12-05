@@ -1,0 +1,3 @@
+Metode,Dataset,Jumlah Dokumen,Jumlah Fitur,Non-zero Elements,Density (%),Sparsity (%),Memory (MB)
+Bag of Words,Training,23496,10000,174455,0.0742,99.9258,2.0861
+Bag of Words,Validation,5875,10000,40966,0.0697,99.9303,0.4912
