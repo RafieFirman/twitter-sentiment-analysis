@@ -13,7 +13,6 @@ sys.path.insert(0, str(ROOT))
 
 from src.features.feature_extraction import (  # noqa: E402
     extract_bow_features,
-    extract_tfidf_features,
     get_feature_summary,
     prepare_feature_data,
 )
@@ -85,6 +84,35 @@ class TestPrepareFeatureData(unittest.TestCase):
 
         self.assertGreater(metadata["duplikat_processed_text"], 0)
         self.assertEqual(metadata["kelompok_dengan_label_berbeda"], 1)
+
+    def test_detail_kelompok_label_berbeda(self):
+        hasil = prepare_feature_data(self.df)
+        metadata = hasil["metadata"]
+
+        konflik = metadata["detail_kelompok_label_berbeda"]
+
+        self.assertEqual(len(konflik), 1)
+
+        self.assertEqual(
+            konflik[0]["processed_text"],
+            "ambiguous shared phrase"
+        )
+
+        self.assertEqual(konflik[0]["jumlah_data"], 2)
+
+        self.assertEqual(
+            konflik[0]["distribusi_label"],
+            {0: 1, 1: 1}
+        )
+
+    def test_jumlah_baris_kelompok_label_berbeda(self):
+        hasil = prepare_feature_data(self.df)
+        metadata = hasil["metadata"]
+
+        self.assertEqual(
+            metadata["baris_pada_kelompok_label_berbeda"],
+            2
+        )
 
     def test_kedua_kelas_terdapat_di_training_dan_validation(self):
         hasil = prepare_feature_data(self.df)
@@ -216,71 +244,6 @@ class TestBagOfWords(unittest.TestCase):
                 min_df=1,
                 max_df=1.0,
             )
-
-
-class TestTfidf(unittest.TestCase):
-    def setUp(self):
-        self.X_train = [
-            "apple apple banana",
-            "banana cherry",
-        ]
-        self.X_val = ["dragon apple"]
-
-    def test_tfidf_menghasilkan_sparse_matrix_float(self):
-        hasil = extract_tfidf_features(
-            self.X_train,
-            self.X_val,
-            max_features=None,
-            ngram_range=(1, 1),
-            min_df=1,
-            max_df=1.0,
-        )
-
-        self.assertTrue(issparse(hasil["X_train"]))
-        self.assertTrue(issparse(hasil["X_val"]))
-        self.assertTrue(np.issubdtype(hasil["X_train"].dtype, np.floating))
-        self.assertEqual(hasil["X_train"].shape[1], hasil["X_val"].shape[1])
-
-    def test_vocabulary_tfidf_hanya_dipelajari_dari_training(self):
-        hasil = extract_tfidf_features(
-            self.X_train,
-            self.X_val,
-            max_features=None,
-            ngram_range=(1, 1),
-            min_df=1,
-            max_df=1.0,
-        )
-
-        vocabulary = set(hasil["vocabulary"])
-        self.assertEqual(vocabulary, {"apple", "banana", "cherry"})
-        self.assertNotIn("dragon", vocabulary)
-
-    def test_idf_dihitung_dari_training(self):
-        hasil = extract_tfidf_features(
-            self.X_train,
-            self.X_val,
-            max_features=None,
-            ngram_range=(1, 1),
-            min_df=1,
-            max_df=1.0,
-        )
-
-        vectorizer = hasil["vectorizer"]
-        idf = dict(zip(vectorizer.get_feature_names_out(), vectorizer.idf_))
-
-        # Banana muncul pada kedua dokumen training sehingga IDF-nya lebih rendah.
-        self.assertLess(idf["banana"], idf["apple"])
-        self.assertNotIn("dragon", idf)
-
-    def test_input_dokumen_tidak_valid_ditolak(self):
-        with self.assertRaises(TypeError):
-            extract_tfidf_features(
-                "apple banana",
-                ["apple"],
-                min_df=1,
-                max_df=1.0,
-            )
-
 
 class TestFeatureSummary(unittest.TestCase):
     def test_ringkasan_sparse_matrix(self):

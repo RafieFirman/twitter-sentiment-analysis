@@ -1,26 +1,27 @@
 """Modul Feature Engineering untuk Twitter Sentiment Analysis.
 
-Modul ini menyediakan fungsi untuk menyiapkan dataset dan mengubah teks
-hasil preprocessing menjadi representasi numerik menggunakan dua metode:
+Modul ini menyediakan fungsi untuk mengubah teks hasil preprocessing
+menjadi representasi numerik menggunakan Bag of Words (BoW).
 
-1. Bag of Words (BoW) dengan CountVectorizer.
-2. Term Frequency-Inverse Document Frequency (TF-IDF) dengan TfidfVectorizer.
+Metode:
+1. Bag of Words menggunakan CountVectorizer.
 
 Catatan:
-- Teks yang digunakan berasal dari kolom ``processed_text``.
-- Label sentimen menggunakan nilai 0 (Positive) dan 1 (Negative).
-- Pembagian data menggunakan StratifiedGroupKFold agar teks terproses
-  yang identik tidak tersebar ke training dan validation.
-- Vectorizer hanya di-fit menggunakan data training. Data validation
-  hanya ditransformasikan menggunakan vocabulary dari data training.
-- Hasil ekstraksi fitur disimpan sebagai sparse matrix untuk menghemat memori.
+- Teks berasal dari kolom processed_text.
+- Label 0 = Positive dan 1 = Negative.
+- Pembagian data menggunakan StratifiedGroupKFold.
+- Teks hasil preprocessing yang identik ditempatkan pada subset yang sama.
+- Kelompok teks dengan label berbeda tetap dipertahankan dan dicatat
+  sebagai keterbatasan dataset.
+- Vectorizer hanya di-fit menggunakan data training.
+- Hasil ekstraksi fitur berupa sparse matrix.
 """
 
 import math
 
 import pandas as pd
 from scipy.sparse import issparse
-from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.model_selection import StratifiedGroupKFold
 
 
@@ -64,7 +65,6 @@ def prepare_feature_data(
           dicatat pada metadata untuk pemeriksaan lebih lanjut.
     """
 
-    # Validasi tipe input dan kolom yang diperlukan.
     if not isinstance(df, pd.DataFrame):
         raise TypeError("Input harus berupa Pandas DataFrame.")
 
@@ -76,7 +76,6 @@ def prepare_feature_data(
     if not isinstance(validation_size, (int, float)) or not 0 < validation_size < 1:
         raise ValueError("validation_size harus berada di antara 0 dan 1.")
 
-    # StratifiedGroupKFold membagi data berdasarkan jumlah fold.
     n_splits = round(1 / validation_size)
     if n_splits < 2 or not math.isclose(
         1 / n_splits, validation_size, rel_tol=0, abs_tol=1e-9
@@ -89,7 +88,6 @@ def prepare_feature_data(
     data = df[required_columns].copy()
     jumlah_awal = len(data)
 
-    # Pastikan label dapat dibaca sebagai angka dan hanya berisi kelas 0/1.
     data[label_column] = pd.to_numeric(data[label_column], errors="coerce")
     if data[label_column].isna().any():
         raise ValueError("Kolom label mengandung missing value atau nilai tidak valid.")
@@ -99,12 +97,10 @@ def prepare_feature_data(
     if not label_ditemukan.issubset(label_valid):
         raise ValueError(f"Label tidak dikenal: {label_ditemukan - label_valid}")
 
-    # Bedakan missing value dari teks kosong agar laporan tidak menghitung ganda.
     text_missing = data[text_column].isna()
     text_values = data[text_column].fillna("").astype(str).str.strip()
     text_empty = (~text_missing) & text_values.eq("")
 
-    # Keluarkan hanya baris yang tidak memiliki teks untuk ekstraksi fitur.
     valid_mask = (~text_missing) & (~text_empty)
     data_valid = data.loc[valid_mask].copy().reset_index(drop=True)
 
@@ -114,7 +110,6 @@ def prepare_feature_data(
     if data_valid.empty:
         raise ValueError("Tidak ada data dengan teks yang valid untuk feature engineering.")
 
-    # Setiap kelas perlu memiliki jumlah group yang cukup untuk pembagian.
     groups_per_class = data_valid.groupby(label_column)[text_column].nunique()
     if len(groups_per_class) != len(label_valid) or groups_per_class.min() < n_splits:
         raise ValueError(
@@ -122,11 +117,40 @@ def prepare_feature_data(
             f"untuk StratifiedGroupKFold dengan n_splits={n_splits}."
         )
 
-    # Catat teks yang memiliki lebih dari satu label tanpa menghapusnya.
-    labels_per_text = data_valid.groupby(text_column)[label_column].nunique()
-    conflicting_groups = int((labels_per_text > 1).sum())
+    ringkasan_label = (
+        data_valid.groupby(text_column)[label_column]
+        .agg(
+            jumlah_data="size",
+            jumlah_label_berbeda="nunique"
+        )
+    )
 
-    # Stratified group split: teks identik tidak boleh tersebar antarbagian.
+    teks_konflik = ringkasan_label[
+        ringkasan_label["jumlah_label_berbeda"] > 1
+    ].index
+
+    detail_kelompok_label_berbeda = []
+
+    for teks in teks_konflik:
+
+        distribusi = (
+            data_valid.loc[
+                data_valid[text_column] == teks,
+                label_column
+            ]
+            .value_counts()
+            .sort_index()
+        )
+
+        detail_kelompok_label_berbeda.append({
+            "processed_text": teks,
+            "jumlah_data": int(distribusi.sum()),
+            "distribusi_label": {
+                int(label): int(jumlah)
+                for label, jumlah in distribusi.items()
+            }
+        })
+
     splitter = StratifiedGroupKFold(
         n_splits=n_splits,
         shuffle=True,
@@ -139,7 +163,6 @@ def prepare_feature_data(
     y_train = y.iloc[train_indices].reset_index(drop=True)
     y_val = y.iloc[val_indices].reset_index(drop=True)
 
-    # Pemeriksaan akhir untuk memastikan tidak ada overlap teks antarbagian.
     overlapping_texts = set(X_train.unique()) & set(X_val.unique())
 
     metadata = {
@@ -150,7 +173,12 @@ def prepare_feature_data(
         "jumlah_data_dikeluarkan": jumlah_awal - len(X),
         "jumlah_unique_text": int(X.nunique()),
         "duplikat_processed_text": int(len(X) - X.nunique()),
-        "kelompok_dengan_label_berbeda": conflicting_groups,
+        "kelompok_dengan_label_berbeda": len(detail_kelompok_label_berbeda),
+        "baris_pada_kelompok_label_berbeda": sum(
+            item["jumlah_data"]
+            for item in detail_kelompok_label_berbeda
+        ),
+        "detail_kelompok_label_berbeda": detail_kelompok_label_berbeda,
         "jumlah_training": len(X_train),
         "jumlah_validation": len(X_val),
         "persentase_training": round(len(X_train) / len(X) * 100, 2),
@@ -226,14 +254,14 @@ def _extract_vectorizer_features(
 ):
     """Melakukan fitting vectorizer pada training dan transformasi validation.
 
-    Fungsi internal ini digunakan oleh BoW dan TF-IDF agar proses ekstraksi
+    Fungsi internal ini digunakan oleh BoW agar proses ekstraksi
     mengikuti aturan yang sama dan mencegah vocabulary/IDF mempelajari data
     validation.
 
     Args:
         X_train: Dokumen training.
         X_val: Dokumen validation.
-        vectorizer: Instance CountVectorizer atau TfidfVectorizer.
+        vectorizer: Instance CountVectorizer.
         method_name (str): Nama metode untuk pesan error.
 
     Returns:
@@ -244,10 +272,8 @@ def _extract_vectorizer_features(
     X_val = _validate_documents(X_val, "X_val")
 
     try:
-        # Vocabulary dan statistik fitur dipelajari hanya dari data training.
         X_train_features = vectorizer.fit_transform(X_train)
 
-        # Validation hanya menggunakan vocabulary yang sudah dipelajari.
         X_val_features = vectorizer.transform(X_val)
     except ValueError as exc:
         raise ValueError(
@@ -320,73 +346,6 @@ def extract_bow_features(
         method_name="Bag of Words",
     )
 
-
-def extract_tfidf_features(
-    X_train,
-    X_val,
-    max_features=10000,
-    ngram_range=(1, 2),
-    min_df=2,
-    max_df=0.95,
-    use_idf=True,
-    smooth_idf=True,
-    sublinear_tf=False,
-    norm="l2",
-):
-    """Mengekstraksi teks menggunakan metode TF-IDF.
-
-    TfidfVectorizer mengubah frekuensi term menjadi bobot TF-IDF. Bobot IDF
-    dipelajari dari dokumen training, kemudian digunakan untuk mengubah
-    dokumen training dan validation.
-
-    Args:
-        X_train: Dokumen training hasil preprocessing.
-        X_val: Dokumen validation hasil preprocessing.
-        max_features (int | None): Batas maksimum jumlah fitur. Default 10000.
-        ngram_range (tuple[int, int]): Rentang n-gram. Default (1, 2).
-        min_df (int | float): Batas minimum document frequency. Default 2.
-        max_df (int | float): Batas maksimum document frequency. Default 0.95.
-        use_idf (bool): Menggunakan inverse document frequency. Default True.
-        smooth_idf (bool): Menambahkan smoothing pada perhitungan IDF.
-            Default True.
-        sublinear_tf (bool): Menggunakan skala TF logaritmik jika True.
-            Default False.
-        norm (str | None): Normalisasi hasil, umumnya ``l2`` atau ``l1``.
-            Default ``l2``.
-
-    Returns:
-        dict: Vectorizer terlatih, sparse matrix training dan validation,
-            serta daftar vocabulary.
-
-    Notes:
-        - Vocabulary dan nilai IDF hanya dipelajari dari X_train.
-        - X_val hanya ditransformasikan menggunakan vocabulary dan IDF
-          yang sudah dipelajari dari X_train.
-        - Hasil berupa sparse matrix dengan bobot TF-IDF bertipe float.
-        - lowercase=False karena case folding sudah dilakukan pada tahap
-          Data Preprocessing.
-    """
-
-    vectorizer = TfidfVectorizer(
-        max_features=max_features,
-        ngram_range=ngram_range,
-        min_df=min_df,
-        max_df=max_df,
-        lowercase=False,
-        use_idf=use_idf,
-        smooth_idf=smooth_idf,
-        sublinear_tf=sublinear_tf,
-        norm=norm,
-    )
-
-    return _extract_vectorizer_features(
-        X_train=X_train,
-        X_val=X_val,
-        vectorizer=vectorizer,
-        method_name="TF-IDF",
-    )
-
-
 def get_feature_summary(
     X_train_features,
     X_val_features,
@@ -400,7 +359,7 @@ def get_feature_summary(
     Args:
         X_train_features: Sparse matrix hasil ekstraksi data training.
         X_val_features: Sparse matrix hasil ekstraksi data validation.
-        method (str): Nama metode, misalnya ``Bag of Words`` atau ``TF-IDF``.
+        method (str): Nama metode, misalnya ``Bag of Words``.
 
     Returns:
         pandas.DataFrame: Tabel ringkasan untuk training dan validation.
