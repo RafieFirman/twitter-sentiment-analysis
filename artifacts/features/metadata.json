@@ -1,0 +1,123 @@
+{
+    "dataset_metadata": {
+        "jumlah_awal": 29456,
+        "jumlah_data_valid": 29371,
+        "missing_text": 85,
+        "teks_kosong": 0,
+        "jumlah_data_dikeluarkan": 85,
+        "jumlah_unique_text": 27989,
+        "duplikat_processed_text": 1382,
+        "kelompok_dengan_label_berbeda": 10,
+        "baris_pada_kelompok_label_berbeda": 28,
+        "detail_kelompok_label_berbeda": [
+            {
+                "processed_text": "agre",
+                "jumlah_data": 3,
+                "distribusi_label": {
+                    "0": 2,
+                    "1": 1
+                }
+            },
+            {
+                "processed_text": "black",
+                "jumlah_data": 4,
+                "distribusi_label": {
+                    "0": 1,
+                    "1": 3
+                }
+            },
+            {
+                "processed_text": "disgust",
+                "jumlah_data": 2,
+                "distribusi_label": {
+                    "0": 1,
+                    "1": 1
+                }
+            },
+            {
+                "processed_text": "ignor",
+                "jumlah_data": 2,
+                "distribusi_label": {
+                    "0": 1,
+                    "1": 1
+                }
+            },
+            {
+                "processed_text": "no not",
+                "jumlah_data": 2,
+                "distribusi_label": {
+                    "0": 1,
+                    "1": 1
+                }
+            },
+            {
+                "processed_text": "not wait see",
+                "jumlah_data": 3,
+                "distribusi_label": {
+                    "0": 2,
+                    "1": 1
+                }
+            },
+            {
+                "processed_text": "still",
+                "jumlah_data": 3,
+                "distribusi_label": {
+                    "0": 2,
+                    "1": 1
+                }
+            },
+            {
+                "processed_text": "true",
+                "jumlah_data": 5,
+                "distribusi_label": {
+                    "0": 4,
+                    "1": 1
+                }
+            },
+            {
+                "processed_text": "wish",
+                "jumlah_data": 2,
+                "distribusi_label": {
+                    "0": 1,
+                    "1": 1
+                }
+            },
+            {
+                "processed_text": "year",
+                "jumlah_data": 2,
+                "distribusi_label": {
+                    "0": 1,
+                    "1": 1
+                }
+            }
+        ],
+        "jumlah_training": 23496,
+        "jumlah_validation": 5875,
+        "persentase_training": 80.0,
+        "persentase_validation": 20.0,
+        "validation_size_target": 0.2,
+        "n_splits": 5,
+        "random_state": 42,
+        "distribusi_training": {
+            "0": 21908,
+            "1": 1588
+        },
+        "distribusi_validation": {
+            "0": 5478,
+            "1": 397
+        },
+        "overlapping_processed_text": 0
+    },
+    "feature_extraction": {
+        "method": "Bag of Words",
+        "max_features": 10000,
+        "ngram_range": [
+            1,
+            2
+        ],
+        "min_df": 2,
+        "max_df": 0.95,
+        "binary": false,
+        "lowercase": false
+    }
+}
