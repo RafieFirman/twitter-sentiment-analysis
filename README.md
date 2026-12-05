@@ -65,7 +65,6 @@ Jurnal menggunakan pendekatan:
 - Random Forest.
 - Logistic Regression.
 - Decision Tree.
-- Support Vector Classifier.
 
 Gunakan jurnal sebagai referensi metodologi, tetapi jangan mengklaim hasil eksperimen proyek ini sama dengan hasil jurnal.
 
@@ -221,7 +220,6 @@ Gunakan empat algoritma utama berdasarkan jurnal:
 1. Random Forest Classifier.
 2. Logistic Regression.
 3. Decision Tree Classifier.
-4. Support Vector Classifier (SVC).
 
 Persyaratan:
 
@@ -237,7 +235,7 @@ Persyaratan:
 
 Jangan melakukan oversampling sebelum pembagian training-validation.
 
-Jangan mengasumsikan Random Forest atau SVC pasti menjadi model terbaik.
+Jangan mengasumsikan Random Forest pasti menjadi model terbaik.
 
 Output:
 - Model yang berhasil dilatih.
