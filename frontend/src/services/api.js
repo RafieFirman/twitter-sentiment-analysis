@@ -7,7 +7,9 @@ async function request(path, options = {}) {
 
   try {
     response = await fetch(path, {
+      cache: "no-store",
       headers: JSON_HEADERS,
+      signal: AbortSignal.timeout(15000),
       ...options,
     });
   } catch {

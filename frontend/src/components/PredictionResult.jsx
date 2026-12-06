@@ -1,21 +1,37 @@
 import {
-  CheckCircle2,
-  Sparkles,
-  XCircle,
+  ChartNoAxesColumn,
+  Loader2,
+  TrendingDown,
+  TrendingUp,
 } from "lucide-react";
 
-function ProbabilityBar({ label, value, color }) {
-  const percentage = Math.round(value * 1000) / 10;
+function formatPercent(value) {
+  return `${value.toFixed(1)}%`;
+}
+
+function ProbabilityBar({ label, value, barClass, textClass }) {
+  const percentage = Math.min(100, Math.max(0, value * 100));
 
   return (
-    <div>
-      <div className="mb-1 flex items-center justify-between text-xs font-medium text-slate-600">
-        <span>{label}</span>
-        <span>{percentage}%</span>
+    <div className="flex flex-col gap-xs">
+      <div className="flex items-center justify-between gap-sm">
+        <span className="font-label text-label-md text-on-surface">{label}</span>
+        <span
+          className={`font-label text-label-md tabular-nums ${textClass}`}
+        >
+          {formatPercent(percentage)}
+        </span>
       </div>
-      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+      <div
+        className="h-sm w-full overflow-hidden rounded-[3px] bg-border"
+        role="progressbar"
+        aria-label={label}
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow={Math.round(percentage)}
+      >
         <div
-          className={`h-2 rounded-full ${color}`}
+          className={`h-full rounded-[3px] transition-all duration-300 ease-surface-enter ${barClass}`}
           style={{ width: `${percentage}%` }}
         />
       </div>
@@ -23,93 +39,142 @@ function ProbabilityBar({ label, value, color }) {
   );
 }
 
-export default function PredictionResult({ result }) {
-  if (!result) {
-    return (
-      <section className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-semibold text-slate-900">
+export default function PredictionResult({ result, loading }) {
+  return (
+    <article
+      className="flex h-full flex-col gap-md rounded-lg border border-border bg-surface-card p-lg text-on-surface-card"
+      aria-live="polite"
+    >
+      <header className="flex flex-col gap-xs">
+        <h2 className="font-headline text-headline-sm text-on-surface-card">
           Prediction Result
         </h2>
-        <p className="text-sm text-slate-500">
-          Hasil analisis akan tampil di sini.
+        <p className="font-body text-body-sm text-pretty text-on-surface-variant">
+          Classification outcome and probability breakdown.
         </p>
+      </header>
 
-        <div className="mt-6 flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 px-6 py-12 text-center">
-          <Sparkles size={28} className="text-slate-300" />
-          <p className="mt-3 text-sm text-slate-400">
-            Belum ada hasil. Masukkan tweet dan klik Analyze Sentiment.
+      {loading ? (
+        <div className="flex min-h-[232px] flex-1 flex-col items-center justify-center rounded-md border border-border bg-surface/50 p-xl text-center">
+          <div
+            className="mb-md flex h-[40px] w-[40px] items-center justify-center rounded-md bg-surface-muted text-primary"
+            aria-hidden="true"
+          >
+            <Loader2 size={22} className="animate-spin" />
+          </div>
+          <p className="font-label text-label-lg text-on-surface">
+            Analyzing text...
+          </p>
+          <p className="mt-xs font-body text-body-sm text-on-surface-variant">
+            Calculating positive and negative probabilities.
           </p>
         </div>
-      </section>
-    );
-  }
-
-  const isPositive = result.sentiment === "Positive";
-  const positive = result.probabilities?.Positive ?? 0;
-  const negative = result.probabilities?.Negative ?? 0;
-  const Icon = isPositive ? CheckCircle2 : XCircle;
-
-  return (
-    <section
-      aria-live="polite"
-      className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
-    >
-      <h2 className="text-lg font-semibold text-slate-900">
-        Prediction Result
-      </h2>
-      <p className="text-sm text-slate-500">
-        Hasil terbaru dari tweet yang dianalisis.
-      </p>
-
-      <div
-        className={`mt-4 flex items-center gap-3 rounded-xl border px-4 py-4 ${
-          isPositive
-            ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-            : "border-red-200 bg-red-50 text-red-800"
-        }`}
-      >
-        <Icon size={28} />
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide opacity-70">
-            Sentimen
+      ) : !result ? (
+        <div className="flex min-h-[232px] flex-1 flex-col items-center justify-center rounded-md border border-dashed border-border bg-surface/50 p-xl text-center">
+          <div
+            className="mb-md flex h-[44px] w-[44px] items-center justify-center rounded-md bg-surface-muted text-primary"
+            aria-hidden="true"
+          >
+            <ChartNoAxesColumn size={22} />
+          </div>
+          <h3 className="mb-xs font-title text-title-md text-on-surface">
+            Ready to analyze
+          </h3>
+          <p className="max-w-[20rem] font-body text-body-sm text-pretty text-on-surface-variant">
+            Your sentiment analysis result will appear here.
           </p>
-          <p className="text-xl font-bold">{result.sentiment}</p>
         </div>
-      </div>
-
-      <div className="mt-5 space-y-4">
-        <ProbabilityBar
-          label="Positive"
-          value={positive}
-          color="bg-emerald-500"
-        />
-        <ProbabilityBar
-          label="Negative"
-          value={negative}
-          color="bg-red-500"
-        />
-      </div>
-
-      <div className="mt-5">
-        <p className="mb-1 text-xs font-medium uppercase tracking-wide text-slate-400">
-          Teks hasil preprocessing
-        </p>
-        <p className="min-h-10 rounded-xl bg-slate-900 px-3 py-2 font-mono text-xs leading-5 text-slate-100">
-          {result.processed_text || "-"}
-        </p>
-      </div>
-
-      {typeof result.recorded === "boolean" ? (
-        <p
-          className={`mt-3 text-xs font-medium ${
-            result.recorded ? "text-emerald-600" : "text-amber-600"
-          }`}
+      ) : (
+        <div
+          key={`${result.processed_text || ""}-${result.sentiment}-${result.probabilities?.Positive ?? ""}`}
+          className="animate-fade-in flex min-h-[232px] flex-1 flex-col justify-between gap-lg rounded-md border border-border bg-surface/40 p-lg"
         >
-          {result.recorded
-            ? "Prediksi tercatat di monitoring."
-            : "Prediksi tidak tercatat di monitoring."}
-        </p>
-      ) : null}
-    </section>
+          <div className="flex flex-wrap items-center justify-between gap-md border-b border-border pb-md">
+            <div className="flex flex-col gap-xs">
+              <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                Predicted Sentiment
+              </span>
+              <div className="flex items-center gap-sm">
+                <span
+                  role="status"
+                  className={`inline-flex items-center gap-xs rounded-[3px] border px-sm py-xs ${
+                    result.sentiment === "Positive"
+                      ? "border-positive/25 bg-positive-bg text-positive-text"
+                      : "border-negative/25 bg-negative-bg text-negative-text"
+                  }`}
+                >
+                  {result.sentiment === "Positive" ? (
+                    <TrendingUp
+                      size={16}
+                      className="text-positive"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <TrendingDown
+                      size={16}
+                      className="text-negative"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="font-label text-label-lg">
+                    {result.sentiment}
+                  </span>
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-col items-start gap-xs sm:items-end">
+              <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                Confidence
+              </span>
+              <span className="font-headline text-headline-md tabular-nums text-on-surface">
+                {formatPercent(
+                  Math.max(
+                    result.probabilities?.Positive ?? 0,
+                    result.probabilities?.Negative ?? 0,
+                  ) * 100,
+                )}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-md">
+            <ProbabilityBar
+              label="Positive Probability"
+              value={result.probabilities?.Positive ?? 0}
+              barClass="bg-positive"
+              textClass="text-positive-text"
+            />
+            <ProbabilityBar
+              label="Negative Probability"
+              value={result.probabilities?.Negative ?? 0}
+              barClass="bg-negative"
+              textClass="text-negative-text"
+            />
+          </div>
+
+          <div className="flex flex-col gap-xs">
+            <span className="font-label text-label-sm uppercase text-on-surface-variant">
+              Processed Text
+            </span>
+            <p className="min-h-10 break-words rounded-sm border border-border bg-surface-card px-md py-sm font-mono text-body-sm text-on-surface-variant">
+              {result.processed_text || "-"}
+            </p>
+          </div>
+
+          {typeof result.recorded === "boolean" && (
+            <p
+              className={`font-label text-label-md ${
+                result.recorded ? "text-positive-text" : "text-negative-text"
+              }`}
+            >
+              {result.recorded
+                ? "Prediction saved to the monitoring log."
+                : "Prediction was not saved to the monitoring log."}
+            </p>
+          )}
+        </div>
+      )}
+    </article>
   );
 }

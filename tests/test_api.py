@@ -76,6 +76,17 @@ def test_docs_endpoint_available(client):
     assert "text/html" in response.headers["content-type"]
 
 
+@pytest.mark.parametrize(
+    "path",
+    ["/api/health", "/api/monitoring/summary", "/api/monitoring/history"],
+)
+def test_api_responses_disable_browser_cache(client, path):
+    response = client.get(path)
+
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+
+
 # ---------------------------------------------------------------------------
 # Prediksi
 # ---------------------------------------------------------------------------
@@ -307,6 +318,30 @@ def test_serve_frontend_asset(client):
 
     assert response.status_code == 200
     assert "javascript" in response.headers["content-type"]
+
+
+@requires_frontend
+def test_served_index_disables_browser_cache(client):
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+
+
+@requires_frontend
+def test_frontend_asset_is_long_cached(client):
+    html = client.get("/").text
+    match = re.search(r"/assets/[^\"']+\.js", html)
+
+    assert match is not None
+
+    response = client.get(match.group(0))
+
+    assert response.status_code == 200
+    assert (
+        response.headers["cache-control"]
+        == "public, max-age=31536000, immutable"
+    )
 
 
 @requires_frontend
