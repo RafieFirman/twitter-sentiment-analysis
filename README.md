@@ -658,5 +658,5 @@ python -m uvicorn src.deployment.api:app --host 127.0.0.1 --port 8000
 Frontend development (dari folder `frontend`):
 
 ```powershell
-npm run dev
+npm run build
 ```
