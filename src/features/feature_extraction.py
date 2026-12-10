@@ -1,21 +1,4 @@
-"""Modul Feature Engineering untuk Twitter Sentiment Analysis.
-
-Modul ini menyediakan fungsi untuk mengubah teks hasil preprocessing
-menjadi representasi numerik menggunakan Bag of Words (BoW).
-
-Metode:
-1. Bag of Words menggunakan CountVectorizer.
-
-Catatan:
-- Teks berasal dari kolom processed_text.
-- Label 0 = Positive dan 1 = Negative.
-- Pembagian data menggunakan StratifiedGroupKFold.
-- Teks hasil preprocessing yang identik ditempatkan pada subset yang sama.
-- Kelompok teks dengan label berbeda tetap dipertahankan dan dicatat
-  sebagai keterbatasan dataset.
-- Vectorizer hanya di-fit menggunakan data training.
-- Hasil ekstraksi fitur berupa sparse matrix.
-"""
+"""Modul Feature Engineering untuk Twitter Sentiment Analysis. """
 
 import math
 
@@ -32,38 +15,7 @@ def prepare_feature_data(
     validation_size=0.2,
     random_state=42,
 ):
-    """Validasi dataset dan membaginya menjadi training dan validation.
-
-    Pembagian dilakukan menggunakan StratifiedGroupKFold. Nilai teks pada
-    ``text_column`` digunakan sebagai group sehingga teks hasil preprocessing
-    yang identik selalu ditempatkan pada bagian dataset yang sama.
-
-    Args:
-        df (pandas.DataFrame): Dataset hasil preprocessing.
-        text_column (str): Nama kolom teks yang akan diekstraksi fiturnya.
-            Default menggunakan ``processed_text``.
-        label_column (str): Nama kolom label sentimen. Default ``label``.
-        validation_size (float): Proporsi validation yang ditargetkan.
-            Nilai harus merupakan kebalikan bilangan bulat, misalnya 0.2,
-            0.25, atau 0.5, karena pembagian menggunakan jumlah fold.
-        random_state (int): Seed untuk menjaga hasil pembagian reproducible.
-
-    Returns:
-        dict: Berisi X_train, X_val, y_train, y_val, dan metadata pembagian.
-
-    Raises:
-        TypeError: Jika input bukan pandas DataFrame.
-        ValueError: Jika kolom tidak tersedia, label tidak valid, data tidak
-            mencukupi, atau jumlah group tidak cukup untuk stratifikasi.
-
-    Notes:
-        - Missing text dan teks kosong dikeluarkan dari eksperimen.
-        - Data sumber tidak diubah karena proses dilakukan pada salinan.
-        - Karena pembagian berbasis group, ukuran validation aktual dapat
-          sedikit berbeda dari proporsi validation yang ditargetkan.
-        - Group teks yang memiliki label berbeda tidak dihapus; jumlahnya
-          dicatat pada metadata untuk pemeriksaan lebih lanjut.
-    """
+    """Validasi dataset dan membaginya menjadi training dan validation."""
 
     if not isinstance(df, pd.DataFrame):
         raise TypeError("Input harus berupa Pandas DataFrame.")
@@ -207,19 +159,7 @@ def prepare_feature_data(
 
 
 def _validate_documents(documents, data_name):
-    """Memvalidasi kumpulan dokumen sebelum diproses vectorizer.
-
-    Args:
-        documents: Kumpulan teks yang akan diubah menjadi fitur.
-        data_name (str): Nama bagian data untuk pesan error.
-
-    Returns:
-        list[str]: Dokumen dalam bentuk list string.
-
-    Raises:
-        TypeError: Jika input bukan kumpulan teks.
-        ValueError: Jika kumpulan kosong atau mengandung teks kosong.
-    """
+    """Memvalidasi kumpulan dokumen sebelum diproses vectorizer."""
 
     if isinstance(documents, str):
         raise TypeError(f"{data_name} harus berupa kumpulan dokumen, bukan satu string.")
@@ -252,21 +192,7 @@ def _extract_vectorizer_features(
     vectorizer,
     method_name,
 ):
-    """Melakukan fitting vectorizer pada training dan transformasi validation.
-
-    Fungsi internal ini digunakan oleh BoW agar proses ekstraksi
-    mengikuti aturan yang sama dan mencegah vocabulary/IDF mempelajari data
-    validation.
-
-    Args:
-        X_train: Dokumen training.
-        X_val: Dokumen validation.
-        vectorizer: Instance CountVectorizer.
-        method_name (str): Nama metode untuk pesan error.
-
-    Returns:
-        dict: Vectorizer, dua sparse matrix, dan daftar vocabulary.
-    """
+    """Melakukan fitting vectorizer pada training dan transformasi validation."""
 
     X_train = _validate_documents(X_train, "X_train")
     X_val = _validate_documents(X_val, "X_val")
@@ -299,36 +225,7 @@ def extract_bow_features(
     max_df=0.95,
     binary=False,
 ):
-    """Mengekstraksi teks menggunakan metode Bag of Words.
-
-    CountVectorizer membentuk vocabulary dan menghitung frekuensi kemunculan
-    kata atau n-gram pada setiap dokumen.
-
-    Args:
-        X_train: Dokumen training hasil preprocessing.
-        X_val: Dokumen validation hasil preprocessing.
-        max_features (int | None): Batas maksimum jumlah fitur yang dipilih
-            berdasarkan frekuensi term. Default 10000.
-        ngram_range (tuple[int, int]): Rentang n-gram. Default (1, 2), yaitu
-            unigram dan bigram.
-        min_df (int | float): Abaikan term yang muncul pada dokumen lebih
-            sedikit dari batas ini. Default 2.
-        max_df (int | float): Abaikan term yang muncul pada proporsi dokumen
-            melebihi batas ini. Default 0.95.
-        binary (bool): Jika True, nilai fitur menunjukkan keberadaan term
-            (0/1), bukan jumlah kemunculannya. Default False.
-
-    Returns:
-        dict: Vectorizer terlatih, sparse matrix training dan validation,
-            serta daftar vocabulary.
-
-    Notes:
-        - Vectorizer hanya di-fit menggunakan X_train.
-        - X_val hanya ditransformasikan menggunakan vocabulary training.
-        - Hasil berupa sparse matrix dengan nilai frekuensi bilangan bulat.
-        - lowercase=False karena case folding sudah dilakukan pada tahap
-          Data Preprocessing.
-    """
+    """Mengekstraksi teks menggunakan metode Bag of Words."""
 
     vectorizer = CountVectorizer(
         max_features=max_features,
@@ -351,28 +248,7 @@ def get_feature_summary(
     X_val_features,
     method,
 ):
-    """Menghasilkan ringkasan karakteristik sparse matrix hasil ekstraksi.
-
-    Ringkasan mencakup jumlah dokumen, jumlah fitur, elemen non-zero,
-    density, sparsity, dan estimasi penggunaan memori matriks.
-
-    Args:
-        X_train_features: Sparse matrix hasil ekstraksi data training.
-        X_val_features: Sparse matrix hasil ekstraksi data validation.
-        method (str): Nama metode, misalnya ``Bag of Words``.
-
-    Returns:
-        pandas.DataFrame: Tabel ringkasan untuk training dan validation.
-
-    Raises:
-        TypeError: Jika input bukan sparse matrix.
-
-    Notes:
-        - Matriks tidak diubah menjadi dense matrix.
-        - Estimasi memori dihitung dari data, indices, dan indptr pada format
-          CSR. Estimasi ini menggambarkan penyimpanan matriks, bukan seluruh
-          memori yang digunakan proses Python.
-    """
+    """Menghasilkan ringkasan karakteristik sparse matrix hasil ekstraksi."""
 
     matrices = {
         "Training": X_train_features,
