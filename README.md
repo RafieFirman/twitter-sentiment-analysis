@@ -660,3 +660,67 @@ Frontend development (dari folder `frontend`):
 ```powershell
 npm run build
 ```
+
+---
+
+## Menjalankan Test
+
+Semua perintah di bawah dijalankan **dari root repository**. Pastikan dependensi sudah terpasang terlebih dahulu:
+
+```powershell
+pip install -r requirements.txt
+```
+
+`pytest` sudah termasuk di `requirements.txt`, sehingga tidak perlu instalasi terpisah.
+
+### 1. Unit test folder `tests/`
+
+Menjalankan seluruh unit test sekaligus:
+
+```powershell
+python -m pytest tests/
+```
+
+Menjalankan satu file test tertentu:
+
+```powershell
+python -m pytest tests/test_load_data.py
+python -m pytest tests/test_text_preprocessing.py
+python -m pytest tests/test_feature_extraction.py
+python -m pytest tests/test_api.py
+```
+
+Penjelasan:
+
+- `tests/` berisi empat file unit test utama.
+- `test_load_data.py`, `test_text_preprocessing.py`, dan `test_feature_extraction.py` ditulis dengan `unittest` tetapi tetap dapat dijalankan lewat `pytest` (atau langsung dengan `python tests/test_xxx.py`).
+- `test_api.py` menggunakan `pytest` dan `TestClient` FastAPI, sehingga **tidak perlu** menjalankan server Uvicorn terlebih dahulu.
+- Sebagian test API membutuhkan build frontend di `frontend/dist`. Jika belum dibangun, test tersebut otomatis di-*skip* (bukan gagal). Jalankan `npm run build` di folder `frontend` jika ingin menjalankan semuanya.
+
+### 2. Test input preprocessing (manual)
+
+```powershell
+python -X utf8 test_preprocessing_input.py
+```
+
+> Catatan Windows: flag `-X utf8` diperlukan agar emoji pada contoh tweet tidak memicu `UnicodeEncodeError` di konsol Windows (cp1252). Di Linux/macOS, `python test_preprocessing_input.py` sudah cukup.
+
+Penjelasan:
+
+- Script manual di root repository untuk memeriksa hasil `preprocess_text(..., return_steps=True)`.
+- Menguji 8 contoh tweet yang mencakup mention `@user`, hashtag `#Amazing`, URL, emoji, kontraksi (`don't`), dan tanda baca.
+- Untuk setiap kasus, script mencetak tiap tahap preprocessing: `Clean Text`, `Tokens`, `Without Stopword`, `Stemmed`, dan `Processed Text`.
+- Script ini bersifat inspeksi visual (mencetak hasil ke terminal), bukan pengujian otomatis dengan `assert`. Untuk validasi otomatis, gunakan unit test di `tests/test_text_preprocessing.py`.
+
+### 3. Test predictor manual
+
+```powershell
+python test_predictor_manual.py
+```
+
+Penjelasan:
+
+- Script manual di root repository untuk menguji fungsi prediksi pada `src/deployment/predictor.py`.
+- Menampilkan informasi model: langkah pipeline, kelas yang dikenali, serta parameter classifier.
+- Memprediksi 10 tweet uji (positif dan negatif) dan mencetak `Processed`, `Prediction`, serta probabilitas `Positive` dan `Negative`.
+- **Prasyarat:** model dan vectorizer harus sudah tersimpan di `artifacts/` (hasil dari tahap model training/deployment). Jika artifact belum ada, script akan gagal saat memuat model.
